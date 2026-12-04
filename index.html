@@ -1180,6 +1180,29 @@ fieldset.is-open #tPnl, fieldset.is-open #tR { opacity: .55; }
 .demo-bar .demo-txt span { color: var(--text-2); font-size: 14px; }
 .demo-bar .demo-btns, .welcome-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .welcome-card { position: relative; margin-top: 22px; }
+/* Paid plans: banner, Settings › Plan, "pick a plan" dialog */
+.plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 0 0 18px; padding: 12px 16px; border-radius: var(--radius-sm);
+  background: linear-gradient(120deg, rgba(42,127,217,.14), rgba(47,208,200,.10)); border: 1px solid rgba(47,208,200,.3); position: relative; z-index: 2; }
+.plan-bar.warn { background: rgba(245,184,74,.1); border-color: rgba(245,184,74,.45); }
+.plan-bar .pb-txt { display: grid; gap: 2px; font-size: 14px; color: var(--text-2); }
+.plan-bar .pb-txt b { color: var(--text); font-size: 14.5px; }
+.plan-bar.warn .pb-txt b { color: var(--warn); }
+.plan-now { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.plan-now .pn-name { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.plan-now .pn-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.plan-int { margin: 18px 0 14px; width: max-content; }
+.plan-int button { padding: 8px 16px; font-size: 14px; }
+.plan-int .save { color: var(--green); font-size: 12px; margin-left: 6px; }
+.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 900px; }
+.plan-card { display: flex; flex-direction: column; gap: 12px; }
+.plan-card.elite { border-color: rgba(47,208,200,.45); }
+.plan-card h4 { margin: 0; font-size: 18px; }
+.plan-card .pc-price { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.plan-card .pc-price small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.plan-card ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; display: grid; gap: 5px; }
+.plan-card .btn { margin-top: auto; justify-content: center; }
+.plan-fine { color: var(--muted); font-size: 12.5px; margin: 14px 0 0; max-width: 900px; }
+@media (max-width: 720px) { .plan-grid { grid-template-columns: 1fr; } }
 .acct-first h3 { margin: 0 0 6px; }
 .acct-first p { margin: 0 0 14px; color: var(--muted); }
 .welcome-card h3 { margin: 0 0 6px; }
@@ -1771,6 +1794,11 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
       <div class="demo-btns"><button class="btn sm ghost" type="button" data-tour-start>Take the tour</button><a class="btn sm primary" id="demoExit" href="./">Start your own journal</a></div>
     </div>
 
+    <div id="planBar" class="plan-bar" hidden role="status">
+      <div class="pb-txt"><b id="planBarTitle"></b><span id="planBarText"></span></div>
+      <button class="btn sm primary" type="button" id="planBarBtn">Pick a plan</button>
+    </div>
+
     <!-- =================== SHARED ANALYTICS HEADER =================== -->
     <div id="analyticsHeader">
       <div class="toolbar reveal" style="--d:0">
@@ -2336,6 +2364,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
         <button type="button" data-pane="profile" id="setNavProfile" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
         <button type="button" data-pane="prefs"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="6"/><circle cx="15.5" cy="12" r="3.5"/></svg>Preferences</button>
         <button type="button" data-pane="lists"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></svg>Lists</button>
+        <button type="button" data-pane="plan" id="setNavPlan" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>Plan</button>
         <button type="button" data-pane="data"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V5.5M4 12v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V12"/></svg>Data</button>
       </div>
 
@@ -2436,6 +2465,39 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
       <div class="set-pane" data-pane="lists" hidden>
         <div class="set-head"><h3>Lists</h3><p>The choices offered in the log forms. New pairs and setups you type are added automatically.</p></div>
         <div class="settings-grid" id="listEditors"></div>
+      </div>
+
+      <!-- Paid plans -->
+      <div class="set-pane" data-pane="plan" hidden>
+        <div class="set-head"><h3>Plan &amp; billing</h3><p>Your ELEV8 plan. Payments are handled securely by Stripe; ELEV8 never sees your card.</p></div>
+        <section class="card accent-teal" aria-labelledby="planNowName" style="max-width:900px">
+          <div class="plan-now">
+            <div><div class="pn-name" id="planNowName">Loading…</div><div class="pn-sub" id="planNowSub"></div></div>
+            <button class="btn" type="button" id="planManage" hidden>Manage billing</button>
+          </div>
+        </section>
+        <div id="planChoose">
+          <div class="seg plan-int" role="group" aria-label="Billing period" id="planInt">
+            <button type="button" data-int="month" aria-pressed="false">Monthly</button>
+            <button type="button" data-int="year" aria-pressed="true">Yearly<span class="save">2 months free</span></button>
+          </div>
+          <div class="plan-grid">
+            <section class="card plan-card" aria-labelledby="pcPro">
+              <h4 id="pcPro">Pro</h4><div class="muted" style="font-size:14px;margin-top:-6px">Everything you need to journal properly</div>
+              <div class="pc-price" data-price="pro"></div>
+              <ul><li>Journal and Accounts modes</li><li>Unlimited history and accounts</li><li>Calendar, stats, equity curve and insights</li>
+                <li>Prop firm rules tracked live, with alerts</li><li>Weekly written review</li><li>MT4/MT5 import, lot size calculator, news feed</li><li>Payout tracker and share cards</li></ul>
+              <button class="btn" type="button" data-buy="pro">Choose Pro</button>
+            </section>
+            <section class="card plan-card elite" aria-labelledby="pcElite">
+              <h4 id="pcElite">Elite</h4><div class="muted" style="font-size:14px;margin-top:-6px">The full ELEV8 experience</div>
+              <div class="pc-price" data-price="elite"></div>
+              <ul><li>Everything in Pro</li><li>Premium Discord included</li><li>Monthly 1:1 journal review with Kacper</li><li>Early access to new features</li></ul>
+              <button class="btn primary" type="button" data-buy="elite">Choose Elite</button>
+            </section>
+          </div>
+          <p class="plan-fine">Prices include VAT where it applies. Plans renew automatically until you cancel; cancel any time in Manage billing and you keep access until the end of the period you paid for. If you don't pick a plan, your journal stays read-only: you can still see and export every trade. ELEV8 is for education only and isn't financial advice.</p>
+        </div>
       </div>
 
       <!-- Import, export, delete -->
@@ -2886,6 +2948,16 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
   </form>
 </dialog>
 
+<dialog id="planDlg" aria-labelledby="planDlgTitle" aria-describedby="planDlgMsg">
+  <form method="dialog" class="dlg-body">
+    <h3 id="planDlgTitle">Pick a plan to keep logging</h3>
+    <p id="planDlgMsg">Your free trial has ended, so your journal is read-only. You can still see and export every trade. Pick Pro or Elite to add, edit and delete trades again.</p>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel">Not now</button>
+      <button class="btn primary" value="plans">See plans</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="confirmDlg" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
   <form method="dialog" class="dlg-body">
     <h3 id="confirmTitle">Are you sure?</h3>
@@ -3181,7 +3253,7 @@ function storeAs(t) {
 // Copy account-mode trades into the normal journal, each as a % of its account's balance at the time.
 // Trades copied before are skipped, so it can be run again to bring over new ones.
 function copyToJournal() {
-  if (persist.readOnly) return 0;
+  if (persist.readOnly || planLocked()) return 0;
   const src = realTrades.filter(t => bookOf(t) === "acct");
   const have = new Set(realTrades.map(t => t.id));
   let n = 0;
@@ -3228,6 +3300,7 @@ const tradesCol = () => persist.db.doc(persist.base + "/journal").collection("tr
 function saveLocal() { if (!store.set(KEY_TRADES, realTrades)) toast("Couldn't save: browser storage is unavailable"); }
 
 function putTrade(t) {
+  if (planLocked()) return false; // read-only until a plan is picked (callers explain why)
   t.id = safeId(t.id);
   const i = realTrades.findIndex(x => x.id === t.id);
   if (i >= 0) realTrades[i] = t; else realTrades.push(t);
@@ -3235,6 +3308,7 @@ function putTrade(t) {
   else { saveLocal(); sbQueue({ op: "put", id: t.id }); }
 }
 function removeTrade(id) {
+  if (planLocked()) return false;
   const gone = realTrades.find(x => x.id === id);
   realTrades = realTrades.filter(x => x.id !== id);
   if (gone) [gone.shotBefore, gone.shotAfter].forEach(removeCertFile);
@@ -3422,13 +3496,20 @@ async function sbSync() {
     let box = store.get(KEY_SB_OUTBOX, []);
     while (box.length) {
       const e = box[0];
-      if (e.op === "put") {
+      try {
+      if (planLocked() && e.op !== "settings") { /* read-only: the server would refuse it */ }
+      else if (e.op === "put") {
         const t = realTrades.find(x => x.id === e.id);
         if (t) await sbRest("POST", "trades?on_conflict=user_id,id", [{ user_id: uid, id: t.id, data: clean(t), updated_at: new Date().toISOString() }], "resolution=merge-duplicates,return=minimal");
       } else if (e.op === "del") {
         await sbRest("DELETE", "trades?id=eq." + encodeURIComponent(e.id), null, "return=minimal");
       } else if (e.op === "settings") {
         await sbRest("POST", "journal_settings?on_conflict=user_id", [{ user_id: uid, data: settingsBody(), updated_at: new Date().toISOString() }], "resolution=merge-duplicates,return=minimal");
+      }
+      } catch (err) {
+        // The trial ended since the plan was last checked: the server refused the change. Re-check and drop it.
+        if (!/row-level security/i.test(err.message) || e.op === "settings") throw err;
+        await billLoad(true);
       }
       box = store.get(KEY_SB_OUTBOX, []).filter(x => e.seq ? x.seq !== e.seq : (x.seq || !(x.op === e.op && x.id === e.id)));
       store.set(KEY_SB_OUTBOX, box);
@@ -3461,6 +3542,7 @@ async function sbSync() {
     if (settingsChanged) { refreshLists(); renderListEditors(); renderAccount(); }
     if (changed || settingsChanged) { syncView(); onDataChanged(); }
     else if (wasWaiting) renderDashboard(); // swap "Loading your journal…" for the journal
+    await billLoad();
     migrateFees(); migrateJournal();
     sbRender();
     maybeStartTour();
@@ -3572,6 +3654,7 @@ async function sbStart() {
   }
   setSync("", "Syncing…");
   sbSync();
+  billReturn();
   if (sb.listening) return;
   sb.listening = true;
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sbSync(); });
@@ -3979,6 +4062,91 @@ function askConfirm(message, { title = "Are you sure?", ok = "Delete", single = 
 function saveUi() { store.set(KEY_UI, ui); }
 
 /* ======================================================================
+   Paid plans (Pro / Elite through Stripe). The database decides who can add, edit and delete trades
+   (site/billing-setup.sql); the app mirrors it so people see why and what to do. While billing is
+   switched off, or before site/billing-setup.sql has been run, nothing here shows.
+   ====================================================================== */
+const PLAN_PRICES = { pro: { month: "14.99", year: "149" }, elite: { month: "29.99", year: "299" } };
+const bill = { s: null, at: 0, interval: store.get("tj.plan.interval.v1", "year") === "month" ? "month" : "year" };
+const planLocked = () => !!(sbOn() && bill.s && bill.s.enabled && bill.s.access === false);
+// Called before anything that changes trades. Returns true (and explains) when the journal is read-only.
+function blockedByPlan() {
+  if (!planLocked()) return false;
+  const dlg = F("planDlg");
+  if (typeof dlg.showModal === "function" && !dlg.open) { dlg.returnValue = ""; dlg.showModal(); }
+  return true;
+}
+function openPlans() { showTab("settings"); showSetPane("plan"); }
+async function billLoad(force) {
+  if (!sbOn() || (!force && Date.now() - bill.at < 60000)) return bill.s;
+  bill.at = Date.now();
+  try { bill.s = await sbRest("POST", "rpc/billing_status", {}); }
+  catch (e) { if (/could not find|404|does not exist/i.test(e.message)) bill.s = null; } // not set up yet: plans stay hidden
+  renderPlan();
+  return bill.s;
+}
+const daysLeft = iso => Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 864e5));
+const longDate = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }); };
+function renderPlan() {
+  const s = sbOn() && bill.s && bill.s.enabled ? bill.s : null;
+  F("setNavPlan").hidden = !s;
+  const bar = F("planBar");
+  bar.hidden = true; bar.classList.remove("warn");
+  if (!s) { if (ui.setPane === "plan" && !F("panel-settings").hidden) showSetPane("prefs"); return; }
+  const name = s.plan === "elite" ? "Elite" : s.plan === "pro" ? "Pro" : "";
+  // Banner on every page: trial countdown, read-only, or a failed payment.
+  let bt = "", bx = "", bb = "Pick a plan";
+  if (s.reason === "trial") { const d = daysLeft(s.trial_ends_at); bt = d <= 1 ? "Your Elite trial ends today" : `Elite trial · ${d} days left`; bx = "Pick a plan now and keep everything when the trial ends."; }
+  else if (s.reason === "none") { bt = "Your journal is read-only"; bx = "You can still see and export every trade. Pick a plan to keep logging."; bar.classList.add("warn"); }
+  else if (s.status === "past_due") { bt = "Your last payment didn't go through"; bx = "Update your card to keep full access."; bb = "Update card"; bar.classList.add("warn"); }
+  if (bt) { F("planBarTitle").textContent = bt; F("planBarText").textContent = bx; F("planBarBtn").textContent = bb; bar.hidden = false; }
+  // Settings › Plan
+  let pn = "", ps = "";
+  if (s.reason === "paid") {
+    pn = name + " plan"; ps = (s.interval === "year" ? "Billed yearly" : "Billed monthly") + (s.period_end ? (s.cancel_at_period_end ? ` · ends ${longDate(s.period_end)}, won't renew` : ` · renews ${longDate(s.period_end)}`) : "");
+    if (s.status === "past_due") ps = "Payment failed · update your card in Manage billing";
+  } else if (s.reason === "founder") { pn = "Founding member"; ps = "You joined before paid plans, so you keep full access free. Thank you."; }
+  else if (s.reason === "comped") { pn = "Full access"; ps = "Your account has full access, free."; }
+  else if (s.reason === "trial") { pn = "Elite trial"; ps = `Free until ${longDate(s.trial_ends_at)} · no card needed`; }
+  else { pn = "No plan"; ps = "Your journal is read-only. You can still see and export every trade."; }
+  F("planNowName").textContent = pn; F("planNowSub").textContent = ps;
+  F("planManage").hidden = !s.has_customer;
+  F("planChoose").hidden = s.reason === "paid" || s.reason === "founder" || s.reason === "comped";
+  $$("#planInt button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.int === bill.interval)));
+  $$("[data-price]").forEach(el => { const p = PLAN_PRICES[el.dataset.price][bill.interval]; el.innerHTML = `€${p}<small> / ${bill.interval === "year" ? "year" : "month"}</small>`; });
+}
+// Opens Stripe Checkout (or the billing portal) through the Supabase functions.
+async function billGo(fn, body, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Opening…"; }
+  try {
+    const res = await fetch(SB.url + "/functions/v1/" + fn, { method: "POST",
+      headers: { apikey: SB.key, Authorization: "Bearer " + await sbToken(), "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !/^https:\/\/(checkout|billing)\.stripe\.com\//.test(j.url || "")) throw new Error(j.error || "Couldn't open checkout. Please try again.");
+    location.href = j.url;
+  } catch (e) {
+    toast(e instanceof TypeError ? "You're offline. Connect and try again." : e.message);
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+  }
+}
+// Back from Stripe: Checkout (?billing=success / cancel) or the portal (?billing=back).
+async function billReturn() {
+  const q = (() => { try { return new URLSearchParams(location.search).get("billing"); } catch (e) { return null; } })();
+  if (!q) return;
+  try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])billing=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) { /* sandboxed */ }
+  if (q === "cancel") { toast("Checkout cancelled. Nothing was charged."); return; }
+  if (q !== "success") { billLoad(true); return; }
+  toast("Payment received. Setting up your plan…");
+  // Stripe tells the server a moment after the redirect: check a few times.
+  for (let i = 0; i < 10; i++) {
+    const s = await billLoad(true);
+    if (s && s.reason === "paid") { toast(`You're on ${s.plan === "elite" ? "Elite" : "Pro"}. Thank you!`); openPlans(); return; }
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  toast("Your payment went through. Your plan will show here in a minute.");
+}
+
+/* ======================================================================
    Helpers
    ====================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -4090,7 +4258,7 @@ const netOf = (gross, fees) => Math.round(((Number(gross) || 0) - Math.abs(Numbe
 const autoR = t => t.r != null && t.risk && t.pnl != null && Math.abs(t.r - Math.round(t.pnl / t.risk * 100) / 100) < 0.005;
 // Trades from this week that were saved before fees were deducted: take the fees off once.
 function migrateJournal() {
-  if (persist.readOnly) return 0;
+  if (persist.readOnly || planLocked()) return 0;
   let n = 0;
   realTrades.slice().forEach(t => {
     if (!t || t.unit !== "pct") return;
@@ -4105,7 +4273,7 @@ function migrateJournal() {
   return n;
 }
 function migrateFees() {
-  if (persist.readOnly) return 0;
+  if (persist.readOnly || planLocked()) return 0;
   let n = 0;
   realTrades.forEach(t => {
     // MT4/MT5 imports already had commission and swap taken off, so they're skipped.
@@ -6405,7 +6573,7 @@ F("tradeList").addEventListener("click", e => {
   }
   if (del) {
     const t = trades.find(x => x.id === del.dataset.del);
-    if (!t) return;
+    if (!t || blockedByPlan()) return;
     askConfirm(`Delete the ${t.pair} trade from ${fmtDate(t.date)} (${money(t.pnl)})? This can't be undone.`, { title: "Delete trade?" }).then(ok => {
       if (!ok) return;
       removeTrade(t.id);
@@ -6475,6 +6643,7 @@ document.addEventListener("click", e => {
   const t = trades.find(x => x.id === b.dataset.unfilled);
   if (!t) return;
   if (persist.loading && viewCached) return toast("Still syncing your journal. Try again in a moment.");
+  if (blockedByPlan()) return;
   askConfirm(`Remove the ${t.pair} ${t.direction ? t.direction.toLowerCase() + " " : ""}from ${fmtDate(t.date)}? Use this when the order never filled. It won't count in your stats or analytics.`,
     { title: "Order didn't fill?", ok: "Remove trade" }).then(ok => {
     if (!ok) return;
@@ -6508,6 +6677,7 @@ function renderOpen(list) {
 // Save a trade from either form. Returns false if this journal is read-only.
 function commitTrade(t) {
   if (persist.readOnly) { toast("You don't have permission to save changes to this journal"); return false; }
+  if (blockedByPlan()) return false;
   if (t.r == null && t.risk && t.pnl != null) t.r = Math.round((t.pnl / t.risk) * 100) / 100;
   putTrade(storeAs(Object.assign({}, t)));
   syncView();
@@ -6944,6 +7114,7 @@ document.addEventListener("keydown", e => {
 window.addEventListener("resize", () => { if (!F("acctMenu").hidden) setAcctMenu(null); });
 
 function linkTrades(list, accountId) {
+  if (blockedByPlan()) return;
   list.forEach(t => putTrade(Object.assign({}, t, { account: accountId })));
   syncView();
 }
@@ -7937,6 +8108,7 @@ F("payCertClear").addEventListener("click", clearPayFile);
 F("payForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (persist.readOnly) { toast("You don't have permission to save changes to this journal"); return; }
+  if (blockedByPlan()) return;
   const a = acctById(F("payAccount").value), amount = num(F("payAmount").value), date = F("payDate").value;
   const bad = !a ? ["payAccount", "Choose the account that paid you."] : !date ? ["payDate", "Add the date it was paid."] : !(amount > 0) ? ["payAmount", "Add the amount you received."] : null;
   if (bad) { F("payMsg").textContent = bad[1]; F(bad[0]).focus(); return; }
@@ -8467,6 +8639,17 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
   const t = e.data && e.data.open;
   if (TABS.includes(t)) showTab(t);
 });
+// Paid plans: buttons in Settings › Plan, the banner and the "pick a plan" dialog.
+F("planDlg").addEventListener("close", () => { if (F("planDlg").returnValue === "plans") openPlans(); });
+F("planInt").addEventListener("click", e => {
+  const b = e.target.closest("[data-int]"); if (!b) return;
+  bill.interval = b.dataset.int; store.set("tj.plan.interval.v1", bill.interval); renderPlan();
+});
+F("planChoose").addEventListener("click", e => {
+  const b = e.target.closest("[data-buy]"); if (b) billGo("billing-checkout", { plan: b.dataset.buy, interval: bill.interval }, b);
+});
+F("planManage").addEventListener("click", e => billGo("billing-portal", {}, e.currentTarget));
+F("planBarBtn").addEventListener("click", () => { if (bill.s && bill.s.status === "past_due" && bill.s.has_customer) billGo("billing-portal", {}, F("planBarBtn")); else openPlans(); });
 F("setNav").addEventListener("click", e => {
   const b = e.target.closest("button[data-pane]");
   if (b) showSetPane(b.dataset.pane);
@@ -8522,12 +8705,14 @@ F("mtFile").addEventListener("change", async e => {
   const file = e.target.files[0];
   if (!file) return;
   if (persist.readOnly) { toast("You don't have permission to save changes to this journal"); e.target.value = ""; return; }
+  if (blockedByPlan()) { e.target.value = ""; return; }
   try { await importMt(file, F("mtAccount").value, F("mtZone").value); } catch (err) { toast("Import failed: " + err.message); }
   e.target.value = "";
 });
 F("importFile").addEventListener("change", async e => {
   const file = e.target.files[0];
   if (!file) return;
+  if (blockedByPlan()) { e.target.value = ""; return; }
   try { await importFile(file); } catch (err) { toast("Import failed: " + err.message); }
   e.target.value = "";
 });

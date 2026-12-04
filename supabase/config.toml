@@ -1,0 +1,6 @@
+# Only used by `supabase functions deploy`. The project itself is set up in the Supabase dashboard.
+project_id = "elev8-journal"
+
+# Stripe calls the webhook without a Supabase sign-in token; the function checks Stripe's signature instead.
+[functions.stripe-webhook]
+verify_jwt = false
