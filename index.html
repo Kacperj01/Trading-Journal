@@ -2118,7 +2118,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
               <div class="field"><label for="tTarget">Take profit</label><input type="number" step="any" id="tTarget" inputmode="decimal"></div>
               <div class="field"><label for="tExit">Exit price</label><input type="number" step="any" id="tExit" inputmode="decimal"></div>
               <div class="field"><label for="tSize">Position size (lots / units)</label><input type="number" step="any" id="tSize" inputmode="decimal"></div>
-              <div class="field"><label for="tRisk" id="tRiskLbl">Risk amount</label><input type="number" step="any" id="tRisk" inputmode="decimal" min="0"></div>
+              <div class="field"><label for="tRisk" id="tRiskLbl">Risk amount</label><input type="number" step="any" id="tRisk" inputmode="decimal" min="0"><span class="hint" id="tRiskHint">What you lose if your stop is hit</span></div>
             </div>
           </fieldset>
 
@@ -5643,8 +5643,9 @@ function applyUnitLabels() {
   F("tPnlLbl").textContent = p ? "Result (%)" : "P&L before fees";
   F("tPnl").placeholder = p ? "e.g. 2" : "e.g. 250";
   F("tPnlHint").textContent = p ? "The % you made or lost. Tap +/− for a loss, 0 for breakeven" : "Tap +/− for a loss, 0 for breakeven";
-  F("tRiskLbl").textContent = p ? "Risk (%)" : "Risk amount";
-  F("tRisk").placeholder = p ? "e.g. 1" : "";
+  F("tRiskLbl").textContent = p ? "Risk (%)" : `Risk amount (${curSym()})`;
+  F("tRisk").placeholder = p ? "e.g. 1" : "e.g. 100";
+  F("tRiskHint").textContent = p ? "% of your account you lose if your stop is hit" : `In ${curSym()}: what you lose if your stop is hit`;
   F("tFeesWrap").hidden = p;
   F("qPnlLbl").textContent = p ? "Result (%)" : "P&L";
   F("qPnl").placeholder = p ? "e.g. 2" : "e.g. 150";
