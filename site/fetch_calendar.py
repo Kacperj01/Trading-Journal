@@ -10,6 +10,7 @@ commit when nothing is new.
 """
 import json
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -72,6 +73,13 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except urllib.error.HTTPError as exc:
+        if exc.code != 429:
+            print("calendar fetch failed:", exc, file=sys.stderr)
+            sys.exit(1)
+        # The feed is busy (shared GitHub runner IPs). Keep the last good file and try
+        # again on the next scheduled run instead of failing the whole workflow.
+        print("::warning::calendar feed rate-limited (429); keeping the last calendar")
     except Exception as exc:  # leave the last good file in place
         print("calendar fetch failed:", exc, file=sys.stderr)
         sys.exit(1)
