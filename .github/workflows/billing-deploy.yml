@@ -37,9 +37,9 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          supabase functions deploy billing-checkout billing-portal --project-ref "$PROJECT_REF"
-          supabase functions deploy whop-webhook --no-verify-jwt --project-ref "$PROJECT_REF"
-          supabase functions delete stripe-webhook --project-ref "$PROJECT_REF" || echo "No old stripe-webhook to delete"
+          supabase functions deploy billing-checkout billing-portal --project-ref "$PROJECT_REF" --yes
+          supabase functions deploy whop-webhook --no-verify-jwt --project-ref "$PROJECT_REF" --yes
+          supabase functions delete stripe-webhook --project-ref "$PROJECT_REF" --yes || echo "No old stripe-webhook to delete"
       - name: Set up the database (site/billing-setup.sql)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
