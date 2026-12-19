@@ -18,7 +18,7 @@ Deno.serve(async req => {
     if (live && live.live && live.manage_url) return json(req, { url: live.manage_url, portal: true });
 
     const checkout = await whop("POST", "checkout_configurations", {
-      plan_id: planId,
+      variant_id: planId, // the plan_... id (Whop calls plans "variants" in this API version)
       metadata: { user_id: user.id },
       redirect_url: APP_URL() + "/?billing=success",
     });
@@ -26,6 +26,8 @@ Deno.serve(async req => {
     return json(req, { url: checkout.purchase_url });
   } catch (e) {
     console.error(e);
-    return json(req, { error: "Couldn't open checkout. Please try again in a minute." }, 500);
+    // Say why (a missing secret name or Whop's own message; never a key), so setup problems are easy to spot.
+    const why = e instanceof Error ? e.message.slice(0, 200) : "";
+    return json(req, { error: "Couldn't open checkout" + (why ? ": " + why : ". Please try again in a minute.") }, 500);
   }
 });
