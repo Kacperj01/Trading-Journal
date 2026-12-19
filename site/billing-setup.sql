@@ -31,7 +31,7 @@ create table if not exists public.whop_memberships (
   user_id uuid references auth.users on delete set null,
   whop_user_id text,
   email text,                              -- the buyer's Whop email, lower case
-  plan text,                               -- journal, or bundle (journal + Premium Discord)
+  plan text,                               -- journal, bundle (journal + Premium Discord), or mentorship (12 months)
   billing_interval text check (billing_interval in ('month', 'year')),
   status text,                             -- Whop: active, trialing, past_due, completed, canceled, expired...
   current_period_end timestamptz,
@@ -40,7 +40,7 @@ create table if not exists public.whop_memberships (
   updated_at timestamptz not null default now()
 );
 alter table public.whop_memberships drop constraint if exists whop_memberships_plan_check;
-alter table public.whop_memberships add constraint whop_memberships_plan_check check (plan in ('journal', 'bundle'));
+alter table public.whop_memberships add constraint whop_memberships_plan_check check (plan in ('journal', 'bundle', 'mentorship'));
 create index if not exists whop_memberships_user on public.whop_memberships (user_id);
 create index if not exists whop_memberships_email on public.whop_memberships (email);
 alter table public.whop_memberships enable row level security;
@@ -159,7 +159,8 @@ declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'Not signed in'; end if;
   if exists (select 1 from public.whop_membership_for(uid) w
-             where w.live and w.status <> 'completed' and not w.cancel_at_period_end) then
+             where w.live and w.status <> 'completed' and not w.cancel_at_period_end
+               and w.plan <> 'mentorship') then -- paid once: nothing left to cancel
     raise exception 'You have a paid plan. Cancel it first in Settings › Plan & billing (Manage billing), then delete your account.';
   end if;
   if not really then return false; end if;

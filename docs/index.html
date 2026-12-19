@@ -2,7 +2,7 @@
 <html lang="en" class="hosted">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nQVHNu0WE5DJLwIZORXJhYY7748R28jB2YKYSUaYlsM=' 'sha256-AzTJU4dE7nb9Fz56CP70I9ZsFN9W7q7CkRsEe3dvQWY=' 'sha256-krVT6bWjdQW5XYFjU4PiqvoltU48V4tcCgIKdKc7EbA=' 'sha256-FGcmVuy+PgMmFzURK4RbDXxIjwLiCVnpHRUwoGQFYeQ=' 'sha256-JvfXQl57NMHbKW05BtX+049N6tFuDpipeJe25lFT6lQ=' 'sha256-O/59KR4Wq2/uBUZDwjEAEwl58/6F7SxeC6+fUfCTWb0=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://jkxcoebilwcqeeziqhwn.supabase.co blob: https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nQVHNu0WE5DJLwIZORXJhYY7748R28jB2YKYSUaYlsM=' 'sha256-O7k7gTe95KjTHIRRk7AzVP0cnrbnVI2z/9yXoWJR7qY=' 'sha256-krVT6bWjdQW5XYFjU4PiqvoltU48V4tcCgIKdKc7EbA=' 'sha256-FGcmVuy+PgMmFzURK4RbDXxIjwLiCVnpHRUwoGQFYeQ=' 'sha256-JvfXQl57NMHbKW05BtX+049N6tFuDpipeJe25lFT6lQ=' 'sha256-fuqPBWomBAHevmCdtvGthUPQloBZZ1N57GMwPTOAvYI=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://jkxcoebilwcqeeziqhwn.supabase.co blob: https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.location.href); } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://elev8tradingjournal.com/home/img/overview-desk.jpg">
 <meta property="og:url" content="https://elev8tradingjournal.com/">
 <meta name="twitter:card" content="summary_large_image">
-<script>window.ELEV8_BUILD = "62261b7f1e";</script>
+<script>window.ELEV8_BUILD = "a27c8f6c9e";</script>
 <script>
   // elev8tradingjournal.com shows the homepage, except for people who are signed in on this device (their
   // journal opens straight away) and someone keeping a journal on this device without an account. The installed
@@ -4129,7 +4129,7 @@ async function billLoad(force) {
   renderPlan();
   return bill.s;
 }
-const planName = p => p === "bundle" ? "Journal + Premium Discord" : p === "journal" ? "Journal plan" : "Your plan";
+const planName = p => p === "bundle" ? "Journal + Premium Discord" : p === "journal" ? "Journal plan" : p === "mentorship" ? "1-1 Mentorship" : "Your plan";
 const daysLeft = iso => Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 864e5));
 const longDate = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }); };
 function renderPlan() {
@@ -4149,6 +4149,7 @@ function renderPlan() {
   let pn = "", ps = "";
   if (s.reason === "paid") {
     pn = name; ps = (s.interval === "year" ? "Billed yearly" : "Billed monthly") + (s.period_end ? (s.cancel_at_period_end ? ` · ends ${longDate(s.period_end)}, won't renew` : ` · renews ${longDate(s.period_end)}`) : "");
+    if (s.plan === "mentorship") ps = "Journal included" + (s.period_end ? ` until ${longDate(s.period_end)}` : "");
     if (s.status === "past_due") ps = "Payment failed · update your card in Manage billing";
   } else if (s.reason === "founder") { pn = "Founding member"; ps = "You joined before paid plans, so you keep full access free. Thank you."; }
   else if (s.reason === "comped") { pn = "Full access"; ps = "Your account has full access, free."; }

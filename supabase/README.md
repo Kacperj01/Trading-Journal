@@ -40,6 +40,7 @@ Test on **sandbox.whop.com** (a separate Whop with fake money) before using your
    | `WHOP_PLAN_JOURNAL_MONTH`, `WHOP_PLAN_BUNDLE_MONTH` | from step 1 |
    | `APP_URL` | `https://elev8tradingjournal.com` |
    | `WHOP_ENVIRONMENT` | `sandbox` while testing; delete it for real payments |
+   | `WHOP_PLAN_MENTORSHIP` | optional: the 1-1 Mentorship plan id(s), comma-separated. Defaults to the current one. A mentorship purchase unlocks the journal for 12 months. |
 
 5. **Deploy.** Easiest: GitHub › Actions › **Deploy billing** › Run workflow. It deploys the three functions and runs `site/billing-setup.sql` (so step 6 is done too), using the `SUPABASE_ACCESS_TOKEN` repo secret. Or by hand, from the repo root, logged in with `npx supabase login`:
 

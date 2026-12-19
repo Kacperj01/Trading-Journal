@@ -4078,7 +4078,7 @@ async function billLoad(force) {
   renderPlan();
   return bill.s;
 }
-const planName = p => p === "bundle" ? "Journal + Premium Discord" : p === "journal" ? "Journal plan" : "Your plan";
+const planName = p => p === "bundle" ? "Journal + Premium Discord" : p === "journal" ? "Journal plan" : p === "mentorship" ? "1-1 Mentorship" : "Your plan";
 const daysLeft = iso => Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 864e5));
 const longDate = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }); };
 function renderPlan() {
@@ -4098,6 +4098,7 @@ function renderPlan() {
   let pn = "", ps = "";
   if (s.reason === "paid") {
     pn = name; ps = (s.interval === "year" ? "Billed yearly" : "Billed monthly") + (s.period_end ? (s.cancel_at_period_end ? ` · ends ${longDate(s.period_end)}, won't renew` : ` · renews ${longDate(s.period_end)}`) : "");
+    if (s.plan === "mentorship") ps = "Journal included" + (s.period_end ? ` until ${longDate(s.period_end)}` : "");
     if (s.status === "past_due") ps = "Payment failed · update your card in Manage billing";
   } else if (s.reason === "founder") { pn = "Founding member"; ps = "You joined before paid plans, so you keep full access free. Thank you."; }
   else if (s.reason === "comped") { pn = "Full access"; ps = "Your account has full access, free."; }

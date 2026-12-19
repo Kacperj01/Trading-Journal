@@ -2,6 +2,7 @@
 // Secrets come from the function's environment (Supabase › Edge Functions › Secrets), never the repo:
 //   WHOP_API_KEY, WHOP_WEBHOOK_SECRET, WHOP_PLAN_JOURNAL_MONTH,
 //   WHOP_PLAN_BUNDLE_MONTH (journal + Premium Discord), APP_URL (e.g. https://elev8tradingjournal.com)
+//   WHOP_PLAN_MENTORSHIP (optional): the 1-1 Mentorship plan ids, comma-separated, if they ever change.
 //   WHOP_ENVIRONMENT=sandbox while testing on sandbox.whop.com (leave it out for real payments).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
@@ -70,12 +71,19 @@ export async function liveMembership(user: { id: string; email: string }) {
   return rows && rows[0] ? rows[0] : null;
 }
 
-// Whop plan id (plan_...) -> journal plan and billing period, from the three plan secrets.
+// The 1-1 Mentorship on Whop (EUR 749). It includes 12 months of the journal from the day it's bought.
+// Plan ids are public (they're in the checkout link), so the current one is the default.
+const MENTORSHIP_PLANS = () => (Deno.env.get("WHOP_PLAN_MENTORSHIP") || "plan_Oi7lUREjrKlsE").split(",").map(s => s.trim()).filter(Boolean);
+export const MENTORSHIP_MONTHS = 12;
+
+// Whop plan id (plan_...) -> journal plan and billing period. interval is null for the mentorship (paid once).
 export function planTable() {
-  return {
+  const t: Record<string, { plan: string; interval: string | null }> = {
     [env("WHOP_PLAN_JOURNAL_MONTH")]: { plan: "journal", interval: "month" },
     [env("WHOP_PLAN_BUNDLE_MONTH")]: { plan: "bundle", interval: "month" },
-  } as Record<string, { plan: string; interval: string }>;
+  };
+  for (const id of MENTORSHIP_PLANS()) t[id] = { plan: "mentorship", interval: null };
+  return t;
 }
 
 export const LIVE = ["active", "trialing", "past_due", "completed"];
