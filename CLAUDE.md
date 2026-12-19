@@ -3,7 +3,7 @@
 ## Videos, social posts and marketing
 - Every promo video and social post must say ELEV8 is **for education only, not financial advice**, and that it is **not affiliated with any prop firm**. ELEV8 is a Vantage introducing partner, so don't say "not affiliated with any broker" where Vantage is mentioned; disclose the partnership instead.
 - No pricing in promos; use "Start now".
-- Journal plans: Pro (EUR 14.99/mo or 149/yr) and Elite (EUR 29.99/mo or 299/yr). No free plan: every account starts with a 7-day Elite trial (no card); after it, unpaid accounts are read-only (they can still see and export their trades). Shown in the homepage pricing section and on elev8trading.app. Paid plans are built (Stripe, test mode) but switched off ("Launching soon"); until launch, every feature stays free. Accounts made before launch are founding members and stay free for good. Setup and launch steps: `supabase/README.md`; database side: `site/billing-setup.sql`.
+- Journal plans: Pro (EUR 14.99/mo or 149/yr) and Elite (EUR 29.99/mo or 299/yr). No free plan: every account starts with a 7-day Elite trial (no card); after it, unpaid accounts are read-only (they can still see and export their trades). Shown in the homepage pricing section and on elev8trading.app. Paid plans are built (Whop; set up in the Whop sandbox first) but switched off ("Launching soon"); until launch, every feature stays free. Accounts made before launch are founding members and stay free for good. Setup and launch steps: `supabase/README.md`; database side: `site/billing-setup.sql`.
 - Keep the ELEV8 colours and the Outfit font.
 
 ## Repo

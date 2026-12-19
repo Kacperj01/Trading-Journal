@@ -1,65 +1,62 @@
-# Paid plans (Stripe)
+# Paid plans (Whop)
 
-Three Edge Functions handle billing. Card details never touch ELEV8: Stripe Checkout and the Stripe billing portal take them.
+Three Edge Functions handle billing. Card details never touch ELEV8: Whop's checkout and billing pages take them.
 
 | Function | Called by | Does |
 | --- | --- | --- |
-| `billing-checkout` | the app (signed in) | opens Stripe Checkout for Pro or Elite, monthly or yearly. If the person already has a live plan it returns the billing portal instead, so nobody pays twice. |
-| `billing-portal` | the app (signed in) | opens Stripe's portal: change plan, update card, invoices, cancel. |
-| `stripe-webhook` | Stripe | checks Stripe's signature, then saves the plan and status to `public.billing`. |
+| `billing-checkout` | the app (signed in) | opens a Whop checkout for Pro or Elite, monthly or yearly, tagged with the account. If the person already has a live plan it returns their Whop billing page instead, so nobody pays twice. |
+| `billing-portal` | the app (signed in) | opens the person's Whop billing page: update card, payments, cancel. |
+| `whop-webhook` | Whop | checks Whop's signature, reads the membership from Whop and saves it to `public.whop_memberships`. Memberships for other products (like the Premium Discord) are ignored. |
 
 Access is decided in the database (`site/billing-setup.sql`): `billing_state()` and `has_access()`. Row-level security stops writes to trades and uploads when an account has no access. Reading and exporting always work.
 
-Who gets in, once paid plans are switched on:
-
 - **Founding members**: accounts created before launch. Free for good.
 - **Trial**: 7 days of Elite from sign-up, no card.
-- **Paid**: an active or trialing Stripe subscription. A failed payment (`past_due`) keeps access for 3 more days.
+- **Paid**: a Whop membership on one of the four journal plans that is active, trialing, past due (3 days' grace) or a completed one-time purchase. Bought in the app, it's linked to that account. Bought straight on the Whop store, it's linked by email to a confirmed journal account with the same email, even if they sign up later.
 - **Comped**: `billing.comped = true`, set by hand.
-- Everyone else is read-only.
 
 Until `billing_enabled` is `true`, everyone has full access and the app hides all plan screens, except for the emails in `billing_testers`.
 
-## Set up (test mode first)
+## Set up (Whop sandbox first)
 
-All in Stripe **test mode** (toggle top right) until everything works.
+Test on **sandbox.whop.com** (a separate Whop with fake money) before using your real Whop.
 
-1. **Products and prices.** Stripe › Product catalogue: create *ELEV8 Pro* with two recurring prices (EUR 14.99 monthly, EUR 149 yearly) and *ELEV8 Elite* (EUR 29.99 monthly, EUR 299 yearly). Prices include VAT: set "Include tax in price" to Yes. Copy the four price IDs (`price_...`).
-2. **Public details.** Settings › Business › Public details: business name ELEV8, support email, and Terms of service URL `https://elev8tradingjournal.com/terms/` (Checkout asks people to accept it).
-3. **Customer portal.** Settings › Billing › Customer portal: turn it on. Allow cancelling (at end of period), updating payment methods, invoice history, and switching between the four prices.
-4. **Webhook.** Developers › Webhooks › Add endpoint:
-   - URL `https://jkxcoebilwcqeeziqhwn.supabase.co/functions/v1/stripe-webhook`
-   - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
-   - Copy its signing secret (`whsec_...`).
-5. **Secrets.** Supabase › Edge Functions › Secrets (never in this repo):
+1. **Product and plans.** Whop dashboard › Products › Create product: *ELEV8 Journal*, with four recurring pricing options: Pro EUR 14.99 monthly and EUR 149 yearly, Elite EUR 29.99 monthly and EUR 299 yearly. No apps needed. Copy each plan's id (`plan_...`, in the pricing option's menu or its checkout link).
+2. **API key.** Dashboard › Developer › Account API Keys › Create. Give it permission to read memberships and members (including member emails) and to create checkout configurations.
+3. **Webhook.** Dashboard › Developer › Create webhook:
+   - URL `https://jkxcoebilwcqeeziqhwn.supabase.co/functions/v1/whop-webhook`
+   - Event: `membership.updated` (it also covers `membership.activated`)
+   - Copy its secret (`ws_...`) from the Secret column.
+4. **Secrets.** Supabase › Edge Functions › Secrets (never in this repo):
 
    | Name | Value |
    | --- | --- |
-   | `STRIPE_SECRET_KEY` | Stripe › Developers › API keys › Secret key (`sk_test_...`) |
-   | `STRIPE_WEBHOOK_SECRET` | from step 4 |
-   | `STRIPE_PRICE_PRO_MONTH`, `STRIPE_PRICE_PRO_YEAR`, `STRIPE_PRICE_ELITE_MONTH`, `STRIPE_PRICE_ELITE_YEAR` | from step 1 |
+   | `WHOP_API_KEY` | from step 2 |
+   | `WHOP_WEBHOOK_SECRET` | from step 3, the whole `ws_...` value |
+   | `WHOP_PLAN_PRO_MONTH`, `WHOP_PLAN_PRO_YEAR`, `WHOP_PLAN_ELITE_MONTH`, `WHOP_PLAN_ELITE_YEAR` | from step 1 |
    | `APP_URL` | `https://elev8tradingjournal.com` |
-   | `STRIPE_AUTOMATIC_TAX` | `true` only once Stripe Tax is set up; leave it out otherwise |
+   | `WHOP_ENVIRONMENT` | `sandbox` while testing; delete it for real payments |
 
-6. **Deploy** (from the repo root, logged in with `npx supabase login`):
+5. **Deploy** (from the repo root, logged in with `npx supabase login`):
 
    ```
    npx supabase functions deploy billing-checkout billing-portal --project-ref jkxcoebilwcqeeziqhwn
-   npx supabase functions deploy stripe-webhook --no-verify-jwt --project-ref jkxcoebilwcqeeziqhwn
+   npx supabase functions deploy whop-webhook --no-verify-jwt --project-ref jkxcoebilwcqeeziqhwn
    ```
 
-7. **Database.** Supabase › SQL Editor: run `site/billing-setup.sql`. Safe to re-run.
-8. **Test.** In the SQL Editor:
+   If an older `stripe-webhook` function is deployed, delete it in Supabase › Edge Functions.
+6. **Database.** Supabase › SQL Editor: run `site/billing-setup.sql`. Safe to re-run.
+7. **Test.** In the SQL Editor:
 
    ```sql
    update public.app_config set value = 'you@example.com' where key = 'billing_testers';
    ```
 
-   Sign in as that email: Settings › Plan shows the plans. Pay with card `4242 4242 4242 4242`, any future date, any CVC. Then try `4000 0000 0000 0341` (payment fails on renewal) and cancelling in Manage billing. Stripe › Developers › Webhooks shows each delivery; all should be 200.
+   Sign in as that email: Settings › Plan shows the plans. Pick one, pay with a sandbox test card (see Whop's sandbox guide), and you land back in the journal on your new plan. Then cancel from Manage billing. Whop › Developer › Webhooks shows each delivery; all should be 200.
 
 ## Launch
 
-1. Repeat steps 1–5 in **live mode** (new price IDs, live secret key, new webhook and secret). No redeploy needed: the functions read secrets on each call.
+1. Repeat steps 1–4 on your real Whop (new plan ids, API key, webhook and secret) and delete `WHOP_ENVIRONMENT`. No redeploy needed: the functions read secrets on each call.
 2. `select public.launch_paid_plans();` in the SQL Editor. Everyone signed up before this moment becomes a founding member.
 3. Update the homepage pricing from "Launching soon" to live.
 

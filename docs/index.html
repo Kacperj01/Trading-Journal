@@ -2,7 +2,7 @@
 <html lang="en" class="hosted">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nQVHNu0WE5DJLwIZORXJhYY7748R28jB2YKYSUaYlsM=' 'sha256-5mtff6/F6dF/4c2fMEU+JKTpikJBta8kihXvbgmq5LU=' 'sha256-krVT6bWjdQW5XYFjU4PiqvoltU48V4tcCgIKdKc7EbA=' 'sha256-FGcmVuy+PgMmFzURK4RbDXxIjwLiCVnpHRUwoGQFYeQ=' 'sha256-JvfXQl57NMHbKW05BtX+049N6tFuDpipeJe25lFT6lQ=' 'sha256-a+Exlra00f71gSyJJ2V55atmlrxLxe1YG2Lh2/zQdGQ=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://jkxcoebilwcqeeziqhwn.supabase.co blob: https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nQVHNu0WE5DJLwIZORXJhYY7748R28jB2YKYSUaYlsM=' 'sha256-+nH+Kp9UAVnjvfMAvUSIdCOJloiEK6uNk892BFAzKTQ=' 'sha256-krVT6bWjdQW5XYFjU4PiqvoltU48V4tcCgIKdKc7EbA=' 'sha256-FGcmVuy+PgMmFzURK4RbDXxIjwLiCVnpHRUwoGQFYeQ=' 'sha256-JvfXQl57NMHbKW05BtX+049N6tFuDpipeJe25lFT6lQ=' 'sha256-uyn13IEXo95DSnGH+MOLU4AMngWvKpz5i+CwOi5vCgQ=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://jkxcoebilwcqeeziqhwn.supabase.co blob: https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.location.href); } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://elev8tradingjournal.com/home/img/overview-desk.jpg">
 <meta property="og:url" content="https://elev8tradingjournal.com/">
 <meta name="twitter:card" content="summary_large_image">
-<script>window.ELEV8_BUILD = "25414dda05";</script>
+<script>window.ELEV8_BUILD = "e700ffe995";</script>
 <script>
   // elev8tradingjournal.com shows the homepage, except for people who are signed in on this device (their
   // journal opens straight away) and someone keeping a journal on this device without an account. The installed
@@ -2520,7 +2520,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
 
       <!-- Paid plans -->
       <div class="set-pane" data-pane="plan" hidden>
-        <div class="set-head"><h3>Plan &amp; billing</h3><p>Your ELEV8 plan. Payments are handled securely by Stripe; ELEV8 never sees your card.</p></div>
+        <div class="set-head"><h3>Plan &amp; billing</h3><p>Your ELEV8 plan. Payments are handled securely by Whop; ELEV8 never sees your card.</p></div>
         <section class="card accent-teal" aria-labelledby="planNowName" style="max-width:900px">
           <div class="plan-now">
             <div><div class="pn-name" id="planNowName">Loading…</div><div class="pn-sub" id="planNowSub"></div></div>
@@ -4113,7 +4113,7 @@ function askConfirm(message, { title = "Are you sure?", ok = "Delete", single = 
 function saveUi() { store.set(KEY_UI, ui); }
 
 /* ======================================================================
-   Paid plans (Pro / Elite through Stripe). The database decides who can add, edit and delete trades
+   Paid plans (Pro / Elite through Whop). The database decides who can add, edit and delete trades
    (site/billing-setup.sql); the app mirrors it so people see why and what to do. While billing is
    switched off, or before site/billing-setup.sql has been run, nothing here shows.
    ====================================================================== */
@@ -4166,21 +4166,21 @@ function renderPlan() {
   $$("#planInt button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.int === bill.interval)));
   $$("[data-price]").forEach(el => { const p = PLAN_PRICES[el.dataset.price][bill.interval]; el.innerHTML = `€${p}<small> / ${bill.interval === "year" ? "year" : "month"}</small>`; });
 }
-// Opens Stripe Checkout (or the billing portal) through the Supabase functions.
+// Opens Whop checkout (or the person's Whop billing page) through the Supabase functions.
 async function billGo(fn, body, btn) {
   if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Opening…"; }
   try {
     const res = await fetch(SB.url + "/functions/v1/" + fn, { method: "POST",
       headers: { apikey: SB.key, Authorization: "Bearer " + await sbToken(), "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok || !/^https:\/\/(checkout|billing)\.stripe\.com\//.test(j.url || "")) throw new Error(j.error || "Couldn't open checkout. Please try again.");
+    if (!res.ok || !/^https:\/\/(sandbox\.)?whop\.com\//.test(j.url || "")) throw new Error(j.error || "Couldn't open checkout. Please try again.");
     location.href = j.url;
   } catch (e) {
     toast(e instanceof TypeError ? "You're offline. Connect and try again." : e.message);
     if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
   }
 }
-// Back from Stripe: Checkout (?billing=success / cancel) or the portal (?billing=back).
+// Back from Whop checkout (?billing=success), or ?billing=cancel / back.
 async function billReturn() {
   const q = (() => { try { return new URLSearchParams(location.search).get("billing"); } catch (e) { return null; } })();
   if (!q) return;
@@ -4188,7 +4188,7 @@ async function billReturn() {
   if (q === "cancel") { toast("Checkout cancelled. Nothing was charged."); return; }
   if (q !== "success") { billLoad(true); return; }
   toast("Payment received. Setting up your plan…");
-  // Stripe tells the server a moment after the redirect: check a few times.
+  // Whop tells the server a moment after the redirect: check a few times.
   for (let i = 0; i < 10; i++) {
     const s = await billLoad(true);
     if (s && s.reason === "paid") { toast(`You're on ${s.plan === "elite" ? "Elite" : "Pro"}. Thank you!`); openPlans(); return; }

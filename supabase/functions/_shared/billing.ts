@@ -1,7 +1,8 @@
-// Shared helpers for the billing functions (Supabase Edge Functions, Deno).
+// Shared helpers for the billing functions (Supabase Edge Functions, Deno). Payments go through Whop.
 // Secrets come from the function's environment (Supabase › Edge Functions › Secrets), never the repo:
-//   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_PRO_MONTH, STRIPE_PRICE_PRO_YEAR,
-//   STRIPE_PRICE_ELITE_MONTH, STRIPE_PRICE_ELITE_YEAR, APP_URL (e.g. https://elev8tradingjournal.com)
+//   WHOP_API_KEY, WHOP_WEBHOOK_SECRET, WHOP_PLAN_PRO_MONTH, WHOP_PLAN_PRO_YEAR,
+//   WHOP_PLAN_ELITE_MONTH, WHOP_PLAN_ELITE_YEAR, APP_URL (e.g. https://elev8tradingjournal.com)
+//   WHOP_ENVIRONMENT=sandbox while testing on sandbox.whop.com (leave it out for real payments).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 export const env = (k: string) => {
@@ -26,25 +27,17 @@ export function cors(req: Request) {
 export const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 
-// Stripe's API takes form-encoded bodies with nested keys like line_items[0][price].
-function form(obj: Record<string, unknown>, prefix = "", out = new URLSearchParams()) {
-  for (const [k, v] of Object.entries(obj)) {
-    if (v === undefined || v === null) continue;
-    const key = prefix ? `${prefix}[${k}]` : k;
-    if (typeof v === "object") form(v as Record<string, unknown>, key, out);
-    else out.append(key, String(v));
-  }
-  return out;
-}
+const WHOP_API = () => Deno.env.get("WHOP_ENVIRONMENT") === "sandbox" ? "https://sandbox-api.whop.com/api/v1/" : "https://api.whop.com/api/v1/";
 
-export async function stripe(method: "GET" | "POST", path: string, body?: Record<string, unknown>) {
-  const res = await fetch("https://api.stripe.com/v1/" + path, {
+// Whop REST API with the account API key. Pinned to one API version so field names can't shift under us.
+export async function whop(method: "GET" | "POST", path: string, body?: unknown) {
+  const res = await fetch(WHOP_API() + path, {
     method,
-    headers: { Authorization: "Bearer " + env("STRIPE_SECRET_KEY"), "Content-Type": "application/x-www-form-urlencoded" },
-    body: body ? form(body) : undefined,
+    headers: { Authorization: "Bearer " + env("WHOP_API_KEY"), "Content-Type": "application/json", "Api-Version-Date": "2026-12-16-2" },
+    body: body == null ? undefined : JSON.stringify(body),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `Stripe error ${res.status}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || data?.message || `Whop error ${res.status}`);
   return data;
 }
 
@@ -68,17 +61,20 @@ export async function currentUser(req: Request): Promise<{ id: string; email: st
   return u?.id ? { id: u.id, email: u.email || "" } : null;
 }
 
-export async function billingRow(userId: string) {
-  const rows = await db("GET", `billing?user_id=eq.${userId}&select=*`);
+// This account's journal membership on Whop (bought in the app, or on Whop with the same email), if any.
+export async function liveMembership(user: { id: string; email: string }) {
+  const rows = await db("POST", "rpc/whop_membership_for", { uid: user.id });
   return rows && rows[0] ? rows[0] : null;
 }
 
-// price id -> plan and interval, from the four price secrets.
-export function priceTable() {
+// Whop plan id (plan_...) -> journal plan and billing period, from the four plan secrets.
+export function planTable() {
   return {
-    [env("STRIPE_PRICE_PRO_MONTH")]: { plan: "pro", interval: "month" },
-    [env("STRIPE_PRICE_PRO_YEAR")]: { plan: "pro", interval: "year" },
-    [env("STRIPE_PRICE_ELITE_MONTH")]: { plan: "elite", interval: "month" },
-    [env("STRIPE_PRICE_ELITE_YEAR")]: { plan: "elite", interval: "year" },
+    [env("WHOP_PLAN_PRO_MONTH")]: { plan: "pro", interval: "month" },
+    [env("WHOP_PLAN_PRO_YEAR")]: { plan: "pro", interval: "year" },
+    [env("WHOP_PLAN_ELITE_MONTH")]: { plan: "elite", interval: "month" },
+    [env("WHOP_PLAN_ELITE_YEAR")]: { plan: "elite", interval: "year" },
   } as Record<string, { plan: string; interval: string }>;
 }
+
+export const LIVE = ["active", "trialing", "past_due", "completed"];
