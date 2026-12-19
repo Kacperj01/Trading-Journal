@@ -1,11 +1,11 @@
--- ELEV8 Trading Journal: paid plans (Pro and Elite) through Whop.
+-- ELEV8 Trading Journal: paid plans through Whop. Journal (monthly or yearly), or Journal + Premium Discord (monthly).
 -- Run once in Supabase: SQL Editor -> New query -> paste -> Run. Safe to run again.
 -- Needs site/supabase-setup.sql to have been run first (it makes app_config and the trades table).
 --
 -- Who can add, edit and delete trades once billing is switched on:
 --   * everyone who signed up before launch (founding members, free for good);
---   * new accounts for 7 days after sign-up (the Elite trial, no card);
---   * anyone with a Pro or Elite plan on Whop that's paid up (or within 3 days of a failed payment);
+--   * new accounts for 7 days after sign-up (the free trial, no card);
+--   * anyone with a journal plan on Whop that's paid up (or within 3 days of a failed payment);
 --   * anyone you mark as comped in the billing table.
 -- Everyone else is read-only: they can still sign in, see and export every trade.
 -- While billing is switched off, nothing changes for anyone (except tester emails, below).
@@ -31,7 +31,7 @@ create table if not exists public.whop_memberships (
   user_id uuid references auth.users on delete set null,
   whop_user_id text,
   email text,                              -- the buyer's Whop email, lower case
-  plan text check (plan in ('pro', 'elite')),
+  plan text,                               -- journal, or bundle (journal + Premium Discord)
   billing_interval text check (billing_interval in ('month', 'year')),
   status text,                             -- Whop: active, trialing, past_due, completed, canceled, expired...
   current_period_end timestamptz,
@@ -39,6 +39,8 @@ create table if not exists public.whop_memberships (
   manage_url text,                         -- the buyer's Whop billing page (card, payments, cancel)
   updated_at timestamptz not null default now()
 );
+alter table public.whop_memberships drop constraint if exists whop_memberships_plan_check;
+alter table public.whop_memberships add constraint whop_memberships_plan_check check (plan in ('journal', 'bundle'));
 create index if not exists whop_memberships_user on public.whop_memberships (user_id);
 create index if not exists whop_memberships_email on public.whop_memberships (email);
 alter table public.whop_memberships enable row level security;

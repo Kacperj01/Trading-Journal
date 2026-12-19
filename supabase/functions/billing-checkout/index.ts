@@ -1,4 +1,4 @@
-// POST { plan: "pro" | "elite", interval: "month" | "year" } with the person's sign-in token.
+// POST { plan: "journal" | "bundle", interval: "month" | "year" } (the bundle is monthly only) with the person's sign-in token.
 // Returns { url } of a Whop checkout page for that plan, tagged with this account so the webhook
 // knows whose plan it is. Someone who already has a live plan gets their Whop billing page instead,
 // so nobody ends up paying for two plans.
@@ -11,7 +11,7 @@ Deno.serve(async req => {
     const user = await currentUser(req);
     if (!user) return json(req, { error: "Sign in again, then try once more." }, 401);
     const { plan, interval } = await req.json().catch(() => ({}));
-    if (!["pro", "elite"].includes(plan) || !["month", "year"].includes(interval)) return json(req, { error: "Pick a plan." }, 400);
+    if (!((plan === "journal" && ["month", "year"].includes(interval)) || (plan === "bundle" && interval === "month"))) return json(req, { error: "Pick a plan." }, 400);
     const variant = env(`WHOP_PLAN_${String(plan).toUpperCase()}_${String(interval).toUpperCase()}`);
 
     const live = await liveMembership(user);

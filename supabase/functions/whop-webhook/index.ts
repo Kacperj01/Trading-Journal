@@ -1,7 +1,7 @@
 // Whop calls this whenever a membership starts, renews, changes, fails to pay or ends
 // (membership.updated, which also covers membership.activated). It checks Whop's signature,
 // reads the membership fresh from Whop, and saves it to public.whop_memberships.
-// Memberships for anything other than the four journal plans (e.g. the Premium Discord) are ignored.
+// Memberships for anything other than the journal plans (e.g. Premium Discord on its own) are ignored.
 // Deploy with JWT verification off (Whop doesn't send a Supabase token): see supabase/README.md.
 import { db, env, planTable, whop } from "../_shared/billing.ts";
 import { verify } from "../_shared/whop-signature.ts";
