@@ -1190,10 +1190,7 @@ fieldset.is-open #tPnl, fieldset.is-open #tR { opacity: .55; }
 .plan-now { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .plan-now .pn-name { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
 .plan-now .pn-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
-.plan-int { margin: 18px 0 14px; width: max-content; }
-.plan-int button { padding: 8px 16px; font-size: 14px; }
-.plan-int .save { color: var(--green); font-size: 12px; margin-left: 6px; }
-.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 900px; }
+.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 900px; margin-top: 18px; }
 .plan-card { display: flex; flex-direction: column; gap: 12px; }
 .plan-card.elite { border-color: rgba(47,208,200,.45); }
 .plan-card h4 { margin: 0; font-size: 18px; }
@@ -2477,10 +2474,6 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20
           </div>
         </section>
         <div id="planChoose">
-          <div class="seg plan-int" role="group" aria-label="Billing period" id="planInt">
-            <button type="button" data-int="month" aria-pressed="false">Monthly</button>
-            <button type="button" data-int="year" aria-pressed="true">Yearly<span class="save">2 months free</span></button>
-          </div>
           <div class="plan-grid">
             <section class="card plan-card elite" aria-labelledby="pcJournal">
               <h4 id="pcJournal">Journal</h4><div class="muted" style="font-size:14px;margin-top:-6px">Every feature, nothing held back</div>
@@ -4067,7 +4060,7 @@ function saveUi() { store.set(KEY_UI, ui); }
    switched off, or before site/billing-setup.sql has been run, nothing here shows.
    ====================================================================== */
 const PLAN_PRICES = { journal: { month: "19.99", year: "199" }, bundle: { month: "62.99" } }; // the bundle is monthly only
-const bill = { s: null, at: 0, interval: store.get("tj.plan.interval.v1", "year") === "month" ? "month" : "year" };
+const bill = { s: null, at: 0, interval: "month" };
 const planLocked = () => !!(sbOn() && bill.s && bill.s.enabled && bill.s.access === false);
 // Called before anything that changes trades. Returns true (and explains) when the journal is read-only.
 function blockedByPlan() {
@@ -4113,7 +4106,6 @@ function renderPlan() {
   F("planNowName").textContent = pn; F("planNowSub").textContent = ps;
   F("planManage").hidden = !s.has_customer;
   F("planChoose").hidden = s.reason === "paid" || s.reason === "founder" || s.reason === "comped";
-  $$("#planInt button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.int === bill.interval)));
   $$("[data-price]").forEach(el => { const pr = PLAN_PRICES[el.dataset.price], iv = pr[bill.interval] ? bill.interval : "month"; el.innerHTML = `€${pr[iv]}<small> / ${iv === "year" ? "year" : "month"}</small>`; });
 }
 // Opens Whop checkout (or the person's Whop billing page) through the Supabase functions.
@@ -8642,12 +8634,8 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
 });
 // Paid plans: buttons in Settings › Plan, the banner and the "pick a plan" dialog.
 F("planDlg").addEventListener("close", () => { if (F("planDlg").returnValue === "plans") openPlans(); });
-F("planInt").addEventListener("click", e => {
-  const b = e.target.closest("[data-int]"); if (!b) return;
-  bill.interval = b.dataset.int; store.set("tj.plan.interval.v1", bill.interval); renderPlan();
-});
 F("planChoose").addEventListener("click", e => {
-  const b = e.target.closest("[data-buy]"); if (b) billGo("billing-checkout", { plan: b.dataset.buy, interval: b.dataset.buy === "bundle" ? "month" : bill.interval }, b);
+  const b = e.target.closest("[data-buy]"); if (b) billGo("billing-checkout", { plan: b.dataset.buy, interval: "month" }, b);
 });
 F("planManage").addEventListener("click", e => billGo("billing-portal", {}, e.currentTarget));
 F("planBarBtn").addEventListener("click", () => { if (bill.s && bill.s.status === "past_due" && bill.s.has_customer) billGo("billing-portal", {}, F("planBarBtn")); else openPlans(); });

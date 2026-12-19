@@ -1,6 +1,6 @@
 // Shared helpers for the billing functions (Supabase Edge Functions, Deno). Payments go through Whop.
 // Secrets come from the function's environment (Supabase › Edge Functions › Secrets), never the repo:
-//   WHOP_API_KEY, WHOP_WEBHOOK_SECRET, WHOP_PLAN_JOURNAL_MONTH, WHOP_PLAN_JOURNAL_YEAR,
+//   WHOP_API_KEY, WHOP_WEBHOOK_SECRET, WHOP_PLAN_JOURNAL_MONTH,
 //   WHOP_PLAN_BUNDLE_MONTH (journal + Premium Discord), APP_URL (e.g. https://elev8tradingjournal.com)
 //   WHOP_ENVIRONMENT=sandbox while testing on sandbox.whop.com (leave it out for real payments).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
@@ -71,7 +71,6 @@ export async function liveMembership(user: { id: string; email: string }) {
 export function planTable() {
   return {
     [env("WHOP_PLAN_JOURNAL_MONTH")]: { plan: "journal", interval: "month" },
-    [env("WHOP_PLAN_JOURNAL_YEAR")]: { plan: "journal", interval: "year" },
     [env("WHOP_PLAN_BUNDLE_MONTH")]: { plan: "bundle", interval: "month" },
   } as Record<string, { plan: string; interval: string }>;
 }

@@ -1,4 +1,4 @@
--- ELEV8 Trading Journal: paid plans through Whop. Journal (monthly or yearly), or Journal + Premium Discord (monthly).
+-- ELEV8 Trading Journal: paid plans through Whop. Journal (monthly), or Journal + Premium Discord (monthly).
 -- Run once in Supabase: SQL Editor -> New query -> paste -> Run. Safe to run again.
 -- Needs site/supabase-setup.sql to have been run first (it makes app_config and the trades table).
 --

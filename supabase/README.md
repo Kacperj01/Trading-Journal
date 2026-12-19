@@ -4,7 +4,7 @@ Three Edge Functions handle billing. Card details never touch ELEV8: Whop's chec
 
 | Function | Called by | Does |
 | --- | --- | --- |
-| `billing-checkout` | the app (signed in) | opens a Whop checkout for the Journal plan (monthly or yearly) or Journal + Premium Discord (monthly), tagged with the account. If the person already has a live plan it returns their Whop billing page instead, so nobody pays twice. |
+| `billing-checkout` | the app (signed in) | opens a Whop checkout for the Journal plan (monthly) or Journal + Premium Discord (monthly), tagged with the account. If the person already has a live plan it returns their Whop billing page instead, so nobody pays twice. |
 | `billing-portal` | the app (signed in) | opens the person's Whop billing page: update card, payments, cancel. |
 | `whop-webhook` | Whop | checks Whop's signature, reads the membership from Whop and saves it to `public.whop_memberships`. Memberships for other products (like Premium Discord on its own) are ignored. |
 
@@ -12,7 +12,7 @@ Access is decided in the database (`site/billing-setup.sql`): `billing_state()` 
 
 - **Founding members**: accounts created before launch. Free for good.
 - **Trial**: 7 days of everything from sign-up, no card.
-- **Paid**: a Whop membership on one of the three journal plans that is active, trialing, past due (3 days' grace) or a completed one-time purchase. Bought in the app, it's linked to that account. Bought straight on the Whop store, it's linked by email to a confirmed journal account with the same email, even if they sign up later.
+- **Paid**: a Whop membership on one of the two journal plans that is active, trialing, past due (3 days' grace) or a completed one-time purchase. Bought in the app, it's linked to that account. Bought straight on the Whop store, it's linked by email to a confirmed journal account with the same email, even if they sign up later.
 - **Comped**: `billing.comped = true`, set by hand.
 
 Until `billing_enabled` is `true`, everyone has full access and the app hides all plan screens, except for the emails in `billing_testers`.
@@ -22,7 +22,7 @@ Until `billing_enabled` is `true`, everyone has full access and the app hides al
 Test on **sandbox.whop.com** (a separate Whop with fake money) before using your real Whop.
 
 1. **Products and plans.** Whop dashboard › Products › Create product:
-   - *ELEV8 Journal*: two recurring prices, EUR 19.99 monthly and EUR 199 yearly. No apps needed.
+   - *ELEV8 Journal*: one recurring price, EUR 19.99 monthly. No apps needed.
    - *ELEV8 Journal + Premium Discord*: one recurring price, EUR 62.99 monthly. Add the Discord app with the Premium role, like the Premium product, so buyers get Discord access too.
 
    Copy each plan's id (`plan_...`, in the pricing option's menu or its checkout link).
@@ -37,7 +37,7 @@ Test on **sandbox.whop.com** (a separate Whop with fake money) before using your
    | --- | --- |
    | `WHOP_API_KEY` | from step 2 |
    | `WHOP_WEBHOOK_SECRET` | from step 3, the whole `ws_...` value |
-   | `WHOP_PLAN_JOURNAL_MONTH`, `WHOP_PLAN_JOURNAL_YEAR`, `WHOP_PLAN_BUNDLE_MONTH` | from step 1 |
+   | `WHOP_PLAN_JOURNAL_MONTH`, `WHOP_PLAN_BUNDLE_MONTH` | from step 1 |
    | `APP_URL` | `https://elev8tradingjournal.com` |
    | `WHOP_ENVIRONMENT` | `sandbox` while testing; delete it for real payments |
 
