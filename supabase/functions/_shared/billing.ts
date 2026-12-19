@@ -11,13 +11,16 @@ export const env = (k: string) => {
   return v;
 };
 
-export const APP_URL = () => env("APP_URL").replace(/\/+$/, "");
+// The journal's address. Falls back to the live site so a missing secret can't break CORS (the app
+// would then only see a network error and tell the person they're offline).
+export const APP_URL = () => (Deno.env.get("APP_URL") || "https://elev8tradingjournal.com").trim().replace(/\/+$/, "");
 
 export function cors(req: Request) {
   const origin = req.headers.get("origin") || "";
-  const allowed = [APP_URL(), "http://localhost:8000", "http://127.0.0.1:8000"];
+  const app = APP_URL();
+  const allowed = [app, app.replace("://", "://www."), "https://elev8tradingjournal.com", "https://www.elev8tradingjournal.com", "http://localhost:8000", "http://127.0.0.1:8000"];
   return {
-    "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : APP_URL(),
+    "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : app,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     Vary: "Origin",

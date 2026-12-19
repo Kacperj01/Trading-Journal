@@ -12,13 +12,13 @@ Deno.serve(async req => {
     if (!user) return json(req, { error: "Sign in again, then try once more." }, 401);
     const { plan, interval } = await req.json().catch(() => ({}));
     if (!(["journal", "bundle"].includes(plan) && interval === "month")) return json(req, { error: "Pick a plan." }, 400);
-    const variant = env(`WHOP_PLAN_${String(plan).toUpperCase()}_${String(interval).toUpperCase()}`);
+    const planId = env(`WHOP_PLAN_${String(plan).toUpperCase()}_${String(interval).toUpperCase()}`);
 
     const live = await liveMembership(user);
     if (live && live.live && live.manage_url) return json(req, { url: live.manage_url, portal: true });
 
     const checkout = await whop("POST", "checkout_configurations", {
-      variant_id: variant,
+      plan_id: planId,
       metadata: { user_id: user.id },
       redirect_url: APP_URL() + "/?billing=success",
     });
