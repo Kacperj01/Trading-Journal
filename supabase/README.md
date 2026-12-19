@@ -41,7 +41,7 @@ Test on **sandbox.whop.com** (a separate Whop with fake money) before using your
    | `APP_URL` | `https://elev8tradingjournal.com` |
    | `WHOP_ENVIRONMENT` | `sandbox` while testing; delete it for real payments |
 
-5. **Deploy** (from the repo root, logged in with `npx supabase login`):
+5. **Deploy.** Easiest: GitHub › Actions › **Deploy billing** › Run workflow. It deploys the three functions and runs `site/billing-setup.sql` (so step 6 is done too), using the `SUPABASE_ACCESS_TOKEN` repo secret. Or by hand, from the repo root, logged in with `npx supabase login`:
 
    ```
    npx supabase functions deploy billing-checkout billing-portal --project-ref jkxcoebilwcqeeziqhwn
